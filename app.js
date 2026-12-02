@@ -3,13 +3,22 @@ var $=function(i){return document.getElementById(i)};
 var NAMES={fajr:'الفجر',sunrise:'الشروق',dhuhr:'الظهر',asr:'العصر',maghrib:'المغرب',isha:'العشاء'};
 var KEYS=['fajr','sunrise','dhuhr','asr','maghrib','isha'];
 var HAS_NATIVE=typeof window.Native!=='undefined';
-var DEF={cityIdx:0,gps:null,method:'auto',asr:1,adj:{fajr:0,sunrise:0,dhuhr:0,asr:0,maghrib:0,isha:0},hijri:0,pre:10,alarms:{fajr:1,sunrise:0,dhuhr:1,asr:1,maghrib:1,isha:1}};
+var DEF={theme:'auto',cityIdx:0,gps:null,method:'auto',asr:1,adj:{fajr:0,sunrise:0,dhuhr:0,asr:0,maghrib:0,isha:0},hijri:0,pre:10,alarms:{fajr:1,sunrise:0,dhuhr:1,asr:1,maghrib:1,isha:1}};
 var S;
 try{S=JSON.parse(localStorage.getItem('mq')||'null')}catch(e){}
 S=Object.assign({},DEF,S||{}); S.adj=Object.assign({},DEF.adj,S.adj||{}); S.alarms=Object.assign({},DEF.alarms,S.alarms||{});
 function save(){localStorage.setItem('mq',JSON.stringify(S))}
 function toast(t){var e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(function(){e.style.display='none'},3200)}
 function ar(n){return String(n).replace(/\d/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[d]})}
+// ---- theme ----
+function sysNight(){try{if(HAS_NATIVE&&Native.isNight)return !!Native.isNight()}catch(e){}return !!(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)}
+function isDark(){return S.theme==='dark'||(S.theme!=='light'&&sysNight())}
+function applyTheme(){var d=isDark();document.documentElement.classList.toggle('light',!d);$('themeBtn').textContent=d?'☀️':'🌙';$('themeBtn').setAttribute('aria-label',d?'التبديل إلى الوضع النهاري':'التبديل إلى الوضع الليلي');var m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?'#0b3d2e':'#f4efe0';var sel=$('themeSel');if(sel)sel.value=S.theme}
+$('themeBtn').onclick=function(){S.theme=isDark()?'light':'dark';save();applyTheme();toast(S.theme==='dark'?'تم تفعيل الوضع الليلي':'تم تفعيل الوضع النهاري')};
+$('themeSel').onchange=function(){S.theme=this.value;save();applyTheme()};
+if(window.matchMedia){try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme)}catch(e){}}
+(function(){var m=(location.hash||'').match(/(dark|light)/);if(m)S.theme=m[1]})();
+applyTheme();
 // ---- place ----
 function place(){
   if(S.gps) return {name:S.gps.name||'موقعي الحالي',lat:S.gps.lat,lng:S.gps.lng,zone:null,method:S.gps.method||'egypt',gps:true};
@@ -160,7 +169,7 @@ navb.forEach(function(b){b.onclick=function(){
   if(b.dataset.s==='month')renderMonth();
   if(b.dataset.s==='home')render();
 }});
-window.onNativeResume=function(){if($('s-qibla').classList.contains('on'))startCompass()};
+window.onNativeResume=function(){applyTheme();if($('s-qibla').classList.contains('on'))startCompass()};
 render();updateQibla();scheduleNative();
 })();
-(function(){var h=(location.hash||'').slice(1);if(h){var b=document.querySelector('nav button[data-s="'+h+'"]');if(b)b.click()}})();
+(function(){var h=(location.hash||'').slice(1).split('&')[0];if(h){var b=document.querySelector('nav button[data-s="'+h+'"]');if(b)b.click()}})();
