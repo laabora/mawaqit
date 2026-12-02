@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0b3d2e"><title>مواقيت الصلاة والقبلة</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#0b3d2e;color:#f4f1e6;font-family:"Noto Naskh Arabic","Droid Arabic Naskh",Roboto,Tahoma,sans-serif}
+#app{display:flex;flex-direction:column;height:100%;max-width:560px;margin:0 auto}
+.screen{display:none;flex:1;overflow-y:auto;padding:14px 14px 20px}.screen.on{display:block}
+nav{display:flex;background:#082b20;border-top:1px solid #1b5c47}
+nav button{flex:1;padding:10px 0 8px;background:none;border:0;color:#9db8ac;font:inherit;font-size:13px}
+nav button b{display:block;font-size:20px;font-weight:400}nav button.on{color:#e8c66a}
+.card{background:#114d3a;border-radius:18px;padding:16px;margin-bottom:12px}
+.hero{text-align:center;background:linear-gradient(160deg,#16664c,#0f4a37)}
+.city{font-size:20px;font-weight:700}.dates{font-size:13px;color:#cfe0d6;margin-top:2px}
+.nextname{font-size:15px;color:#e8c66a;margin-top:10px}.count{font-size:44px;font-weight:700;letter-spacing:1px;direction:ltr;font-variant-numeric:tabular-nums}
+.nexttime{font-size:14px;color:#cfe0d6}
+.row{display:flex;align-items:center;padding:12px 6px;border-bottom:1px solid #1d6a51}.row:last-child{border:0}
+.row .n{flex:1;font-size:18px}.row .t{font-size:20px;direction:ltr;font-variant-numeric:tabular-nums;margin-inline-end:12px}
+.row.next{background:#1a6b52;border-radius:12px;border:0;color:#fff}.row.past{opacity:.55}
+.row.next .n{color:#e8c66a;font-weight:700}
+.bell{background:none;border:0;font-size:22px;color:#e8c66a;padding:2px 6px;opacity:.9}.bell.off{opacity:.35;filter:grayscale(1)}
+h3{margin:4px 0 10px;font-size:16px;color:#e8c66a}
+label{display:block;font-size:14px;color:#cfe0d6;margin:10px 0 4px}
+select,input[type=number],input[type=text]{width:100%;padding:11px;border-radius:10px;border:1px solid #2c7a60;background:#0b3d2e;color:#fff;font:inherit;font-size:16px}
+.btn{width:100%;padding:12px;border-radius:12px;border:0;background:#e8c66a;color:#1b2b24;font:inherit;font-size:16px;font-weight:700;margin-top:8px}
+.btn.alt{background:#1d6a51;color:#fff}
+.adj{display:grid;grid-template-columns:1fr 1fr;gap:8px}.adj div label{margin:4px 0}
+.small{font-size:12px;color:#a9c2b6;line-height:1.7}
+.sw{display:flex;align-items:center;justify-content:space-between;padding:8px 0}
+.sw input{width:22px;height:22px;accent-color:#e8c66a}
+#compass{position:relative;width:min(80vw,300px);height:min(80vw,300px);margin:8px auto}
+#dial{position:absolute;inset:0;border-radius:50%;border:3px solid #e8c66a;background:radial-gradient(circle,#0f4a37,#082b20);transition:transform .1s linear}
+#dial i{position:absolute;left:50%;top:6px;transform-origin:0 calc(min(80vw,300px)/2 - 6px);font-style:normal;font-size:13px;color:#cfe0d6;width:20px;margin-left:-10px;text-align:center}
+#needle{position:absolute;left:50%;top:50%;width:0;height:0}
+#kaaba{position:absolute;inset:0;transition:transform .1s linear}
+#kaaba:before{content:"🕋";position:absolute;left:50%;top:-4px;transform:translateX(-50%);font-size:34px}
+#kaaba:after{content:"";position:absolute;left:50%;top:44px;bottom:50%;width:3px;margin-left:-1.5px;background:linear-gradient(#e8c66a,transparent)}
+#phoneTop{position:absolute;left:50%;top:-12px;transform:translateX(-50%);color:#fff;font-size:18px}
+.big{font-size:34px;font-weight:700;text-align:center;color:#e8c66a}
+table{width:100%;border-collapse:collapse;font-size:13px;direction:rtl}th,td{padding:7px 2px;text-align:center;border-bottom:1px solid #1d6a51}th{color:#e8c66a;font-weight:400}
+td.t{direction:ltr;font-variant-numeric:tabular-nums}tr.today{background:#1a6b52}
+.lat{text-align:center;color:#cfe0d6;font-size:13px}
+#toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#e8c66a;color:#1b2b24;padding:10px 16px;border-radius:20px;font-size:14px;display:none;max-width:90%;text-align:center;z-index:9}
+</style></head><body>
+<div id="app">
+<div id="s-home" class="screen on">
+ <div class="card hero"><div class="city" id="cityName"></div><div class="dates" id="dateLine"></div>
+  <div class="nextname" id="nextName"></div><div class="count" id="count">--:--:--</div><div class="nexttime" id="nextTime"></div></div>
+ <div class="card" id="list"></div>
+ <div class="small" id="methodNote" style="padding:0 6px"></div>
+</div>
+<div id="s-qibla" class="screen">
+ <div class="card"><div class="lat" id="qCity"></div><div class="big" id="qDeg">--</div><div class="lat" id="qDist"></div></div>
+ <div id="compass"><div id="dial"></div><div id="kaaba"></div><span id="phoneTop">▲</span></div>
+ <div class="card small" id="qHelp"></div>
+ <button class="btn alt" id="qCalib">إعادة معايرة البوصلة: حرّك الهاتف على شكل ∞</button>
+</div>
+<div id="s-month" class="screen"><div class="card"><h3 id="mTitle"></h3><div id="mTable"></div>
+ <div style="display:flex;gap:8px"><button class="btn alt" id="mPrev">الشهر السابق</button><button class="btn alt" id="mNext">الشهر التالي</button></div></div></div>
+<div id="s-set" class="screen">
+ <div class="card"><h3>المكان</h3>
+  <label>المدينة</label><select id="citySel"></select>
+  <button class="btn" id="gpsBtn">📍 استخدم موقعي الحالي</button>
+  <div class="small" id="gpsInfo"></div></div>
+ <div class="card"><h3>طريقة الحساب</h3>
+  <label>الطريقة</label><select id="methodSel"></select>
+  <label>العصر</label><select id="asrSel"><option value="1">الجمهور (ظل = المثل)</option><option value="2">الحنفي (ظل = المثلين)</option></select>
+  <label>تعديل بالدقائق (+ للتأخير / - للتقديم)</label>
+  <div class="adj" id="adjBox"></div>
+  <label>تعديل التاريخ الهجري (أيام)</label><select id="hijriAdj"><option value="-2">-2</option><option value="-1">-1</option><option value="0">0</option><option value="1">+1</option><option value="2">+2</option></select></div>
+ <div class="card"><h3>التنبيهات</h3>
+  <div id="nativeOnly"><label>تنبيه قبل الصلاة بـ (دقائق، 0 = بدون)</label><input type="number" id="preMin" min="0" max="60">
+   <div class="sw"><span>تنبيه الشروق</span><input type="checkbox" id="swSunrise"></div>
+   <button class="btn alt" id="permBtn">السماح بالإشعارات والمنبهات الدقيقة</button>
+   <div class="small" id="alarmInfo"></div></div>
+  <div class="small" id="webAlarmNote" style="display:none">التنبيهات تعمل داخل تطبيق الأندرويد فقط، وليس في نسخة المعاينة على الويب.</div></div>
+ <div class="card small">الحساب يتم بالكامل على الهاتف بدون إنترنت. الافتراضي في مصر: الهيئة المصرية العامة للمساحة (الفجر 19.5° والعشاء 17.5°). قد يختلف الجدول الرسمي المطبوع عن الحساب بدقيقة أو دقيقتين بسبب التقريب، ويمكنك التعديل بالدقائق من الأعلى. لا يغني التطبيق عن رؤية الهلال في تحديد بداية الشهر الهجري.</div>
+</div>
+<nav><button data-s="home" class="on"><b>🕌</b>المواقيت</button><button data-s="qibla"><b>🧭</b>القبلة</button><button data-s="month"><b>📅</b>الشهر</button><button data-s="set"><b>⚙️</b>الإعدادات</button></nav>
+</div><div id="toast"></div>
+<script src="engine.js"></script><script src="cities.js"></script><script src="app.js"></script>
+</body></html>
